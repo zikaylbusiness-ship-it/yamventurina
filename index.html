@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Yam Venturina — Order Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════ */
+:root {
+  --g900: #0a1f0f;
+  --g800: #122b18;
+  --g700: #1a3d22;
+  --g600: #1e4d29;
+  --g500: #246b35;
+  --g400: #3a8a4f;
+  --g300: #6ab87e;
+  --g200: #a8d8b5;
+  --g100: #d4edd9;
+  --g50:  #edf7ef;
+  --white: #ffffff;
+  --black: #050d07;
+  --glass-bg: rgba(255,255,255,0.12);
+  --glass-bg-strong: rgba(255,255,255,0.22);
+  --glass-border: rgba(255,255,255,0.25);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  --glass-inner: inset 0 1px 0 rgba(255,255,255,0.3);
+  --blur: blur(20px);
+  --blur-light: blur(12px);
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 99px;
+  --font: 'Outfit', sans-serif;
+  --font-display: 'Cormorant Garamond', serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--g800);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════
+   ANIMATED BACKGROUND
+═══════════════════════════════════════ */
+.bg-layer {
+  position: fixed; inset: 0; z-index: 0;
+  background: linear-gradient(135deg, var(--g900) 0%, var(--g800) 40%, var(--g700) 70%, var(--g600) 100%);
+  overflow: hidden;
+}
+.bg-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(60px); opacity: 0.35;
+  animation: float 12s ease-in-out infinite;
+}
+.bg-orb-1 { width: 380px; height: 380px; background: var(--g400); top: -100px; right: -80px; animation-delay: 0s; }
+.bg-orb-2 { width: 280px; height: 280px; background: var(--g300); bottom: 10%; left: -60px; animation-delay: -4s; }
+.bg-orb-3 { width: 200px; height: 200px; background: var(--g500); top: 40%; right: 10%; animation-delay: -8s; }
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-30px) scale(1.05); }
+}
+
+/* ═══════════════════════════════════════
+   MAIN WRAPPER
+═══════════════════════════════════════ */
+#mainApp { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100vh; }
+#mainApp.hidden { display: none; }
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  padding: 14px 18px;
+  background: rgba(10,31,15,0.7);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--glass-border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.header-left h1 {
+  font-family: var(--font-display); font-size: 20px; font-weight: 600;
+  color: var(--white); letter-spacing: 0.3px; line-height: 1.2;
+}
+.header-left p { font-size: 11px; color: var(--g200); margin-top: 1px; font-weight: 300; letter-spacing: 0.5px; }
+.cart-btn {
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--blur-light);
+  -webkit-backdrop-filter: var(--blur-light);
+  color: var(--white); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill); padding: 9px 16px; font-size: 13px;
+  font-family: var(--font); font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; gap: 7px;
+  box-shadow: var(--glass-inner);
+  transition: background .2s, transform .1s;
+}
+.cart-btn:active { transform: scale(0.97); }
+.cart-btn:hover { background: rgba(255,255,255,0.3); }
+.cart-count {
+  background: var(--g400); color: var(--white); border-radius: 50%;
+  width: 19px; height: 19px; display: flex; align-items: center;
+  justify-content: center; font-size: 10px; font-weight: 700;
+}
+
+/* ═══════════════════════════════════════
+   CATEGORY TABS
+═══════════════════════════════════════ */
+.cat-tabs {
+  display: flex;
+  background: rgba(10,31,15,0.5);
+  backdrop-filter: var(--blur-light);
+  -webkit-backdrop-filter: var(--blur-light);
+  border-bottom: 1px solid var(--glass-border);
+  overflow-x: auto; scrollbar-width: none;
+  position: sticky; top: 65px; z-index: 99;
+}
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
+  padding: 13px 20px; font-size: 13px; font-weight: 500; color: var(--g200);
+  border-bottom: 2px solid transparent; white-space: nowrap; cursor: pointer;
+  transition: all .2s; border-top: none; border-left: none; border-right: none;
+  background: none; font-family: var(--font); letter-spacing: 0.2px;
+}
+.cat-tab.active { color: var(--white); border-bottom-color: var(--g300); }
+
+/* ═══════════════════════════════════════
+   MAIN PRODUCT LIST
+═══════════════════════════════════════ */
+.main { padding: 16px; padding-bottom: 100px; }
+.franchise-section { margin-bottom: 24px; display: none; }
+.franchise-section.active { display: block; }
+.franchise-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--g200);
+  margin-bottom: 10px; padding: 0 4px;
+  display: flex; align-items: center; gap: 8px;
+}
+.franchise-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--glass-border), transparent);
+}
+
+/* ── Product Card ── */
+.product-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-light);
+  -webkit-backdrop-filter: var(--blur-light);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: var(--glass-shadow), var(--glass-inner);
+  transition: background .2s, transform .1s;
+}
+.product-card:hover { background: var(--glass-bg-strong); }
+.product-card:active { transform: scale(0.99); }
+.product-info { flex: 1; min-width: 0; }
+.product-name { font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--white); }
+.product-pack { font-size: 11px; color: var(--g200); margin-top: 2px; }
+.product-price { font-size: 13px; font-weight: 600; color: var(--g300); white-space: nowrap; margin-right: 4px; }
+.qty-control { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.qty-btn {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--glass-border); background: var(--glass-bg);
+  cursor: pointer; font-size: 18px; display: flex; align-items: center;
+  justify-content: center; color: var(--white); transition: all .15s; line-height: 1;
+  backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+}
+.qty-btn:hover { background: var(--g500); border-color: var(--g300); }
+.qty-btn:active { transform: scale(0.92); }
+.qty-display { font-size: 14px; font-weight: 700; min-width: 22px; text-align: center; color: var(--white); }
+
+/* ═══════════════════════════════════════
+   CART DRAWER
+═══════════════════════════════════════ */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; display: none; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.overlay.open { display: block; }
+.cart-drawer {
+  position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+  background: rgba(14,35,18,0.88);
+  backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px 28px 0 0;
+  z-index: 300; max-height: 94vh; display: flex; flex-direction: column;
+  transform: translateY(100%); transition: transform .35s cubic-bezier(.32,.72,0,1);
+  box-shadow: 0 -8px 48px rgba(0,0,0,0.35);
+}
+.cart-drawer.open { transform: translateY(0); }
+.drawer-handle { width: 40px; height: 5px; background: var(--glass-border); border-radius: 3px; margin: 14px auto 0; flex-shrink: 0; }
+.drawer-header { padding: 14px 20px 16px; border-bottom: 1px solid var(--glass-border); flex-shrink: 0; }
+.drawer-header h2 { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--white); }
+.drawer-header p { font-size: 12px; color: var(--g200); margin-top: 3px; font-weight: 300; }
+.drawer-body { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.drawer-body::-webkit-scrollbar { display: none; }
+
+/* ── Cart Items ── */
+.cart-items-section { padding: 16px 20px; border-bottom: 1px solid var(--glass-border); }
+.cart-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); gap: 10px; }
+.cart-item:last-of-type { border-bottom: none; }
+.ci-name { font-size: 13px; font-weight: 500; color: var(--white); line-height: 1.3; }
+.ci-sub { font-size: 11px; color: var(--g200); margin-top: 2px; }
+.ci-remove { font-size: 11px; color: var(--g300); cursor: pointer; margin-top: 4px; display: inline-block; background: none; border: none; font-family: var(--font); padding: 0; }
+.ci-price { font-size: 13px; font-weight: 600; color: var(--g300); white-space: nowrap; }
+.empty-cart { text-align: center; padding: 3rem 1rem; color: var(--g200); }
+.empty-cart-icon { font-size: 36px; margin-bottom: 10px; opacity: 0.6; }
+.empty-cart p { font-size: 14px; line-height: 1.5; }
+.subtotal-row {
+  display: flex; justify-content: space-between; padding: 12px 0 0;
+  font-size: 13px; font-weight: 600; border-top: 1px solid var(--glass-border); margin-top: 8px;
+  color: var(--white);
+}
+.subtotal-row span:last-child { color: var(--g300); }
+
+/* ═══════════════════════════════════════
+   CHECKOUT FORM
+═══════════════════════════════════════ */
+.checkout-form { padding: 20px; }
+.section-title {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--g200); margin-bottom: 14px; margin-top: 22px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--glass-border);
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title:first-child { margin-top: 0; }
+.section-title::before { content: ''; width: 3px; height: 12px; background: var(--g300); border-radius: 2px; }
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block; font-size: 11px; font-weight: 500; margin-bottom: 6px;
+  color: var(--g200); letter-spacing: 0.3px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+  padding: 12px 14px; font-size: 14px; font-family: var(--font);
+  color: var(--white); outline: none; transition: border-color .2s, background .2s;
+  -webkit-appearance: none; appearance: none;
+}
+.form-group select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236ab87e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.form-group input::placeholder,
+.form-group textarea::placeholder { color: rgba(255,255,255,0.3); }
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--g300); background: rgba(255,255,255,0.18); }
+.form-group textarea { resize: vertical; min-height: 76px; }
+.form-group option { background: var(--g800); color: var(--white); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.optional-tag { font-size: 10px; color: var(--g300); font-weight: 400; margin-left: 4px; }
+
+/* ── Method Pills ── */
+.method-pills { display: flex; gap: 10px; margin-top: 4px; }
+.method-pill {
+  flex: 1; padding: 12px 8px; border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+  font-size: 13px; font-weight: 500; text-align: center; cursor: pointer;
+  background: var(--glass-bg); transition: all .2s; font-family: var(--font);
+  color: var(--g200); backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+}
+.method-pill.selected { background: rgba(106,184,126,0.2); border-color: var(--g300); color: var(--white); box-shadow: 0 0 0 1px var(--g400) inset; }
+
+/* ── Pickup location note ── */
+.pickup-location-note {
+  background: rgba(106,184,126,0.12);
+  border: 1px solid rgba(106,184,126,0.3);
+  border-radius: var(--radius-md); padding: 14px 16px; margin-top: 4px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.pickup-location-note .pin-icon { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+.pickup-location-note .pln-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--g300); margin-bottom: 3px; }
+.pickup-location-note .pln-value { font-size: 14px; font-weight: 500; color: var(--white); }
+
+/* ── Pay Pills ── */
+.pay-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.pay-pill {
+  padding: 8px 14px; border: 1px solid var(--glass-border); border-radius: var(--radius-pill);
+  font-size: 12px; font-weight: 500; cursor: pointer; background: var(--glass-bg);
+  transition: all .2s; font-family: var(--font); color: var(--g200);
+  backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+}
+.pay-pill.selected { background: rgba(106,184,126,0.2); border-color: var(--g300); color: var(--white); }
+
+/* ── Payment info box ── */
+.payment-info-box {
+  background: rgba(106,184,126,0.1);
+  border: 1px solid rgba(106,184,126,0.3);
+  border-radius: var(--radius-md); padding: 14px; margin-top: 10px; display: none;
+}
+.payment-info-box.show { display: block; }
+.pay-acct { font-size: 13px; font-weight: 600; color: var(--g300); margin-bottom: 5px; }
+.pay-detail { font-size: 12px; color: var(--g200); line-height: 1.7; }
+
+/* ── Shipping box ── */
+.shipping-box {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md); padding: 14px 16px; margin-top: 14px;
+}
+.shipping-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 13px; }
+.shipping-row .label { color: var(--g200); }
+.shipping-row .value { font-weight: 600; color: var(--white); }
+.shipping-divider { height: 1px; background: var(--glass-border); margin: 8px 0; }
+.total-row { display: flex; justify-content: space-between; align-items: flex-start; padding-top: 4px; }
+.total-row .t-label { font-size: 14px; font-weight: 600; color: var(--white); }
+.total-row .t-value { font-size: 16px; font-weight: 700; color: var(--g300); text-align: right; }
+.total-disclaimer { font-size: 10px; color: var(--g200); margin-top: 6px; line-height: 1.5; font-style: italic; }
+
+/* ── Order note ── */
+.order-note {
+  background: rgba(106,184,126,0.1);
+  border: 1px solid rgba(106,184,126,0.25);
+  border-radius: var(--radius-md); padding: 12px 14px; font-size: 12px;
+  color: var(--g200); line-height: 1.6; margin: 14px 0;
+}
+
+/* ── Confirm ── */
+.check-row { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; }
+.check-row input { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; accent-color: var(--g400); cursor: pointer; }
+.check-row span { font-size: 12px; line-height: 1.5; color: var(--g200); }
+
+/* ── Submit Button ── */
+.submit-btn {
+  width: 100%; padding: 16px; font-size: 15px; font-weight: 600;
+  font-family: var(--font); cursor: pointer; border: none; border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--g500) 0%, var(--g400) 100%);
+  color: var(--white); letter-spacing: 0.3px;
+  box-shadow: 0 4px 20px rgba(58,138,79,0.4), var(--glass-inner);
+  transition: all .2s; margin-top: 4px;
+}
+.submit-btn:hover { box-shadow: 0 6px 28px rgba(58,138,79,0.55); transform: translateY(-1px); }
+.submit-btn:active { transform: scale(0.99) translateY(0); }
+
+/* ═══════════════════════════════════════
+   SUCCESS SCREEN
+═══════════════════════════════════════ */
+.success-wrap { padding: 20px; }
+.success-top { text-align: center; margin-bottom: 20px; }
+.success-icon {
+  width: 66px; height: 66px;
+  background: linear-gradient(135deg, var(--g500), var(--g400));
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px; font-size: 28px;
+  box-shadow: 0 4px 24px rgba(58,138,79,0.45);
+}
+.success-top h2 { font-family: var(--font-display); font-size: 24px; font-weight: 600; color: var(--white); margin-bottom: 8px; }
+.success-top p { font-size: 13px; color: var(--g200); line-height: 1.6; }
+.order-summary-box {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl); padding: 16px; margin-bottom: 16px;
+  backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+}
+.os-title {
+  font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--g300); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+}
+.os-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.os-row:last-child { border-bottom: none; }
+.os-label { font-size: 12px; color: var(--g200); flex-shrink: 0; margin-right: 12px; }
+.os-value { font-size: 12px; font-weight: 500; color: var(--white); text-align: right; max-width: 65%; }
+.os-item-row { font-size: 12px; padding: 2px 0; display: flex; justify-content: space-between; color: var(--g200); }
+.os-item-row b { color: var(--white); font-weight: 500; }
+.os-total-row { display: flex; justify-content: space-between; padding: 8px 0 0; border-top: 1px solid var(--glass-border); margin-top: 6px; }
+.os-total-label { font-size: 13px; font-weight: 600; color: var(--white); }
+.os-total-value { font-size: 15px; font-weight: 700; color: var(--g300); }
+
+/* ── Send Buttons ── */
+.send-section { margin-bottom: 14px; }
+.send-title {
+  font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--g200); margin-bottom: 10px;
+}
+.send-btn {
+  width: 100%; padding: 14px; border-radius: var(--radius-md); border: none;
+  font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font);
+  margin-bottom: 9px; transition: all .2s; display: flex;
+  align-items: center; justify-content: center; gap: 8px; letter-spacing: 0.2px;
+}
+.send-btn:active { transform: scale(0.98); }
+.send-btn.copy {
+  background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+  color: var(--white); backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+}
+.send-btn.copy:hover { background: rgba(255,255,255,0.28); }
+.send-btn.messenger {
+  background: linear-gradient(135deg, #006aff, #0095ff);
+  color: white; box-shadow: 0 4px 16px rgba(0,106,255,0.35);
+}
+.send-btn.whatsapp {
+  background: linear-gradient(135deg, #128c3f, #25d366);
+  color: white; box-shadow: 0 4px 16px rgba(37,211,102,0.3);
+}
+.send-btn.sms {
+  background: linear-gradient(135deg, var(--g700), var(--g500));
+  color: white; border: 1px solid var(--glass-border);
+  box-shadow: 0 4px 16px rgba(36,107,53,0.35);
+}
+.new-order-btn {
+  width: 100%; padding: 13px; border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border); background: var(--glass-bg);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: var(--font); color: var(--g200); margin-top: 4px;
+  backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+}
+
+/* ═══════════════════════════════════════
+   ADMIN PANEL
+═══════════════════════════════════════ */
+#adminPanel {
+  display: none; position: relative; z-index: 1;
+  padding: 20px 16px; max-width: 480px; margin: 0 auto; min-height: 100vh;
+}
+#adminPanel.show { display: block; }
+.admin-topbar {
+  position: sticky; top: 0; z-index: 10; margin: -20px -16px 20px;
+  padding: 16px 20px;
+  background: rgba(10,31,15,0.8);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--glass-border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.admin-topbar h2 { font-family: var(--font-display); font-size: 20px; color: var(--white); }
+.admin-close {
+  font-size: 12px; color: var(--g300); cursor: pointer; background: none; border: none;
+  font-family: var(--font); font-weight: 500; padding: 6px 12px;
+  border-radius: var(--radius-pill); background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+}
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-box {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 14px;
+  backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+}
+.stat-box .s-label { font-size: 10px; color: var(--g200); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+.stat-box .s-val { font-size: 24px; font-weight: 700; color: var(--white); }
+.stat-box .s-sub { font-size: 10px; color: var(--g300); margin-top: 2px; }
+.order-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); margin-bottom: 10px; overflow: hidden;
+  backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+}
+.oc-head {
+  padding: 14px 16px; display: flex; justify-content: space-between;
+  align-items: flex-start; cursor: pointer; transition: background .15s;
+}
+.oc-head:hover { background: var(--glass-bg-strong); }
+.oc-name { font-size: 14px; font-weight: 600; color: var(--white); }
+.oc-meta { font-size: 11px; color: var(--g200); margin-top: 3px; }
+.oc-badge {
+  font-size: 10px; font-weight: 600; padding: 4px 10px; border-radius: var(--radius-pill);
+  flex-shrink: 0; margin-left: 8px; letter-spacing: 0.06em;
+}
+.oc-badge.delivery { background: rgba(106,184,126,0.2); color: var(--g300); border: 1px solid rgba(106,184,126,0.3); }
+.oc-badge.pickup   { background: rgba(255,255,255,0.1); color: var(--g200); border: 1px solid var(--glass-border); }
+.oc-body { padding: 0 16px 14px; display: none; border-top: 1px solid var(--glass-border); }
+.oc-body.open { display: block; }
+.oc-section { margin-top: 12px; }
+.oc-section-title { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--g300); margin-bottom: 7px; }
+.oc-line { font-size: 12px; padding: 3px 0; display: flex; gap: 10px; color: var(--g200); }
+.oc-line b { color: var(--white); min-width: 80px; font-weight: 500; }
+.oc-items-list { font-size: 12px; }
+.oc-item { padding: 4px 0; display: flex; justify-content: space-between; color: var(--g200); border-bottom: 1px solid rgba(255,255,255,0.06); }
+.oc-item:last-child { border-bottom: none; }
+.oc-item b { color: var(--white); font-weight: 500; }
+.oc-totals { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--glass-border); font-size: 12px; }
+.oc-totals-row { display: flex; justify-content: space-between; padding: 2px 0; color: var(--g200); }
+.oc-totals-row.grand { font-weight: 700; font-size: 13px; color: var(--g300); margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(106,184,126,0.2); }
+.copy-order-btn {
+  margin-top: 12px; width: 100%; padding: 10px; border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border); background: var(--glass-bg); font-size: 12px;
+  font-family: var(--font); cursor: pointer; font-weight: 500; color: var(--g200);
+  transition: background .15s;
+}
+.copy-order-btn:hover { background: var(--glass-bg-strong); color: var(--white); }
+.empty-admin { text-align: center; padding: 3rem 1rem; color: var(--g200); font-size: 14px; }
+.admin-section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--g200); margin-bottom: 10px; }
+
+/* ── Admin Trigger ── */
+.admin-trigger {
+  position: fixed; bottom: 20px; right: 20px; width: 44px; height: 44px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  backdrop-filter: var(--blur-light); -webkit-backdrop-filter: var(--blur-light);
+  border-radius: 50%; cursor: pointer; font-size: 18px; display: flex;
+  align-items: center; justify-content: center; z-index: 50;
+  box-shadow: var(--glass-shadow); opacity: 0.25; transition: opacity .2s;
+}
+.admin-trigger:hover { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-layer">
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div id="mainApp">
+  <header class="site-header">
+    <div class="header-left">
+      <h1>Yam Venturina</h1>
+      <p>#IchooseJC · Sr. Franchise Consultant</p>
+    </div>
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </header>
+  <div class="cat-tabs" id="catTabs"></div>
+  <div class="main" id="mainContent"></div>
+  <div class="overlay" id="overlay" onclick="closeCart()"></div>
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <h2>Your Order</h2>
+      <p>Review items and fill in your details</p>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN PANEL ══════════════ -->
+<div id="adminPanel">
+  <div class="admin-topbar">
+    <h2>📋 Order Dashboard</h2>
+    <button class="admin-close" onclick="closeAdmin()">← Back to store</button>
+  </div>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="admin-section-label" id="adminOrderLabel"></div>
+  <div id="adminOrderList"></div>
+</div>
+
+<button class="admin-trigger" onclick="openAdmin()" title="Admin">📋</button>
+
+<script>
+// ══════════════════════════════════════════
+// PRODUCT DATA
+// ══════════════════════════════════════════
+const catalog = {
+  food: {
+    label: 'Food',
+    franchises: {
+      'Siomai King': [
+        {name:'SK Chicken w/ Chili Garlic',pack:'40 pcs/pack',price:325},
+        {name:'SK Chicken w/ Corn & Malunggay',pack:'40 pcs/pack',price:331},
+        {name:'SK Shanghai w/ Chili Garlic',pack:'40 pcs/pack',price:335},
+        {name:'SK Hongkong w/ Chili Garlic',pack:'40 pcs/pack',price:345},
+        {name:'SK Beef w/ Chili Garlic',pack:'40 pcs/pack',price:351},
+        {name:'SK Japanese w/ Chili Garlic',pack:'40 pcs/pack',price:386},
+      ],
+      'Sulit Pack Siomai': [
+        {name:'SK Sulit Pack Spicy Chicken Siomai',pack:'40 pcs/pack',price:145},
+        {name:'SK Sulit Pack Chicken Siomai',pack:'40 pcs/pack',price:145},
+        {name:'SK Sulit Pack Pork Siomai',pack:'40 pcs/pack',price:147},
+        {name:'SK Sulit Pack Longganisa Siomai',pack:'40 pcs/pack',price:153},
+        {name:'SK Sulit Pack Beef Siomai',pack:'40 pcs/pack',price:184},
+        {name:'SK Sulit Pack Japanese Siomai',pack:'40 pcs/pack',price:220},
+      ],
+      'SK Extras / Sauces': [
+        {name:'Chili Garlic Sauce Pack',pack:'20g/pack',price:16.50},
+        {name:'SK Gulaman Powder Juice',pack:'1 pack',price:175},
+      ],
+      'Sulit Pack Siopao': [
+        {name:'SK Sulit Pack Bola-Bola Siopao w/ Sauce',pack:'10 pcs/pack',price:180},
+        {name:'SK Sulit Pack Asado Siopao w/ Sauce',pack:'10 pcs/pack',price:180},
+        {name:'SK Sulit Pack Spicy Bola Bola Siopao',pack:'10 pcs/pack',price:185},
+        {name:'SK Sulit Pack Spicy Asado Siopao',pack:'10 pcs/pack',price:185},
+        {name:'SK Sulit Pack Adobo Siopao w/ Sauce',pack:'10 pcs/pack',price:225},
+      ],
+      'Sulit Pack Mini Buns': [
+        {name:'SK Sulit Pack Mini Buns Coffee',pack:'30 pcs/pack',price:95},
+        {name:'SK Sulit Pack Mini Buns Choco',pack:'30 pcs/pack',price:95},
+        {name:'SK Sulit Pack Mini Buns Ube',pack:'30 pcs/pack',price:95},
+      ],
+      'Noodle House': [
+        {name:"NH Pork Tray 20's w/ Chili Garlic",pack:'20 pcs/tray',price:195},
+        {name:"NH Beef Tray 20's w/ Chili Garlic",pack:'20 pcs/tray',price:195},
+        {name:"NH Pork Wonton Tray 20's",pack:'20 pcs/tray',price:220},
+        {name:"NH Dumpling Tray 20's",pack:'20 pcs/tray',price:220},
+        {name:'NH Egg Noodles Pack',pack:'1 pack',price:316},
+        {name:'NH Dumpling w/ Chili Garlic',pack:'25 pcs/pack',price:320},
+        {name:'NH Pork Wonton w/ Chili Garlic',pack:'30 pcs/pack',price:335},
+        {name:'NH Pork Siomai w/ Chili Garlic',pack:'35 pcs/pack',price:340},
+        {name:'NH Beef Siomai w/ Chili Garlic',pack:'35 pcs/pack',price:378},
+        {name:'NH Beef Teriyaki',pack:'1 pack',price:398},
+      ],
+      'Noodle House Sauces': [
+        {name:'NH Oyster Sauce Pack',pack:'100g/pack',price:65},
+        {name:'NH Peanut Sauce Pack',pack:'100g/pack',price:74},
+        {name:'NH Teriyaki Sauce Pack',pack:'100g/pack',price:77},
+      ],
+      'Siopao Da King': [
+        {name:'SPK Chicken Siopao w/ Sauce',pack:'6 pcs/pack',price:180},
+        {name:'SPK Combi Siopao w/ Sauce',pack:'6 pcs/pack',price:190},
+        {name:'SPK Asado Siopao w/ Sauce',pack:'6 pcs/pack',price:190},
+        {name:'SPK Bola Bola Siopao w/ Sauce',pack:'6 pcs/pack',price:190},
+        {name:'SPK Chili Asado Siopao w/ Sauce',pack:'6 pcs/pack',price:190},
+      ],
+      'Boy Bondat': [
+        {name:'Boy Bondat Regular Sisig',pack:'100g/pack',price:160},
+        {name:'Boy Bondat Spicy Sisig',pack:'100g/pack',price:160},
+        {name:'Boy Bondat Pares w/ Chili Sauce',pack:'140g/pack',price:182},
+        {name:'Boy Bondat Goto Tray',pack:'1 tray',price:298},
+        {name:'Boy Bondat Chicken Afritada Tray',pack:'400g/tray',price:308},
+        {name:'Boy Bondat Pork Binagoongan Tray',pack:'300g/tray',price:348},
+        {name:'Boy Bondat Regular Sisig Family Tray',pack:'1 tray',price:358},
+        {name:'Boy Bondat Spicy Sisig Family Tray',pack:'1 tray',price:358},
+        {name:'Boy Bondat Beef Pares Family Tray',pack:'1 tray',price:362},
+        {name:'Boy Bondat Kare Kare Tray',pack:'1 tray',price:366},
+        {name:'Boy Bondat Beef Kaldereta',pack:'450g/tray',price:399},
+        {name:'Boy Bondat Pares Sauce',pack:'100g/pack',price:45},
+      ],
+      'Burger Factory': [
+        {name:'Burger Patty Pack',pack:'10 pcs',price:135},
+      ],
+      'Potato King': [
+        {name:'PK Cheese Powder Pack',pack:'60g/pack',price:175},
+        {name:'PK BBQ Powder Pack',pack:'60g/pack',price:175},
+        {name:'PK Sour Cream Powder Pack',pack:'60g/pack',price:175},
+        {name:'Potato King Classic Fries Pack',pack:'1kg/pack',price:275},
+      ],
+    }
+  },
+  health: {
+    label: 'Health & Wellness',
+    franchises: {
+      'JC Barley / Health Products': [
+        {name:'JC Barley Classic Coffee (Tub)',pack:'Tub',price:2180},
+        {name:'JC Barley Classic Coffee (Box)',pack:'Box',price:950},
+        {name:'JC Barley Classic Coffee (Stick)',pack:'Per stick',price:95},
+        {name:'JC Barley Mocha Coffee (Tub)',pack:'Tub',price:2550},
+        {name:'JC Barley Mocha Coffee (Box)',pack:'Box',price:1050},
+        {name:'JC Barley Mocha Coffee (Stick)',pack:'Per stick',price:95},
+        {name:'JC Barley Organic Matcha (Tub)',pack:'Tub',price:6990},
+        {name:'JC Barley Organic Matcha (Box)',pack:'Box',price:1200},
+        {name:'JC Barley Organic Matcha (Stick)',pack:'Per stick',price:120},
+        {name:'JC Barley Black Coffee (Box)',pack:'Box',price:628},
+        {name:'JC Barley Black Coffee (Stick)',pack:'Per stick',price:62.80},
+        {name:'JC Barley Choco (Box)',pack:'Box',price:989},
+        {name:'JC Barley Choco (Stick)',pack:'Per stick',price:98.90},
+        {name:'JC Barley Milktea (Box)',pack:'Box',price:1050},
+        {name:'JC Barley Milktea (Stick)',pack:'Per stick',price:105},
+        {name:'JC Barley Gold (Box)',pack:'Box',price:1200},
+        {name:'JC Barley Gold (Stick)',pack:'Per stick',price:120},
+        {name:'JC Barley Brew Up Coffee (Box)',pack:'Box',price:1200},
+        {name:'JC Barley Brew Up Coffee (Stick)',pack:'Per stick',price:120},
+        {name:'JC Barley Ginger (Box)',pack:'Box',price:1600},
+        {name:'JC Barley Ginger (Stick)',pack:'Per stick',price:160},
+        {name:'JC Barley Coco (Box)',pack:'Box',price:1680},
+        {name:'JC Barley Coco (Stick)',pack:'Per stick',price:168},
+        {name:'JC Barley Collagen (Box)',pack:'Box',price:1680},
+        {name:'JC Barley Collagen (Stick)',pack:'Per stick',price:168},
+        {name:'JC Barley Capsule',pack:'1 bottle',price:948},
+      ],
+      'Health Product Sets': [
+        {name:'Breakthrough Blue (6pcs Sachets)',pack:'6 sachets',price:850},
+        {name:'Miracle Purple (6pcs Sachets)',pack:'6 sachets',price:951},
+        {name:'Hello Yellow (6pcs Sachets)',pack:'6 sachets',price:622},
+      ],
+      'Health Programs': [
+        {name:'Cell Detox Program (60-Day)',pack:'Program',price:25876},
+        {name:'Immunity Booster Program (60-Day)',pack:'Program',price:23584},
+        {name:'Weight Loss Program (60-Day)',pack:'Program',price:25848},
+      ],
+      "Nature's": [
+        {name:"Nature's Own Shampoo",pack:'240ml',price:890},
+        {name:"Nature's Own Conditioner",pack:'240ml',price:990},
+        {name:"Nature's Own Body Wash",pack:'240ml',price:1090},
+        {name:'Omni White Soap',pack:'1 bar',price:180},
+        {name:'Omni White Kojic Soap',pack:'1 bar',price:180},
+      ],
+      'K-Pads': [
+        {name:'K-Pads Day',pack:'10 pcs',price:235},
+        {name:'K-Pads Night',pack:'8 pcs',price:225},
+        {name:'K-Pads Panty Liner',pack:'30 pcs',price:255},
+      ],
+      'Kind Skincare': [
+        {name:'JC Kind Hydrating Matte Sunstick',pack:'Panstick',price:1150},
+        {name:'JC Kind Deep Hydrating Moisturizer',pack:'100ml jar',price:1140},
+        {name:'JC Kind Hydrating Cleansing Foam',pack:'120ml tube',price:880},
+        {name:'JC Kind Intensive Whitening Facial Cream',pack:'50ml jar',price:1025},
+        {name:'JC Kind Intensive Whitening Facial Serum',pack:'30ml bottle',price:1035},
+        {name:'JC Kind Revitalizing Eye Cream',pack:'30ml jar',price:885},
+        {name:'JC Kind Revitalizing Anti-Wrinkle Cream (30ml)',pack:'30ml bottle',price:1035},
+        {name:'JC Kind Revitalizing Anti-Wrinkle Cream (50ml)',pack:'50ml jar',price:940},
+        {name:'JC Kind Revitalizing Toner',pack:'120ml bottle',price:1080},
+      ],
+      'Kind Cosmetic': [
+        {name:'JC Kind Browcara Black',pack:'3g',price:1480},
+        {name:'JC Kind Browcara Brown',pack:'3g',price:1480},
+        {name:'JC Kind Browcara Clear',pack:'3g',price:1480},
+        {name:'JC Kind Paint - Blossom',pack:'10ml',price:995},
+        {name:'JC Kind Paint - Haven',pack:'10ml',price:995},
+        {name:'JC Kind Paint - Savvy',pack:'10ml',price:995},
+        {name:'JC Kind Paint - Sweet',pack:'10ml',price:995},
+        {name:'JC Kind Paint - Shy',pack:'10ml',price:995},
+      ],
+    }
+  }
+};
+
+// ══════════════════════════════════════════
+// SHIPPING RATES
+// ══════════════════════════════════════════
+const shippingRates = {
+  luzon:    { label: 'Luzon', fee: 150 },
+  visayas:  { label: 'Visayas', fee: 180 },
+  mindanao: { label: 'Mindanao', fee: 200 },
+  pickup:   { label: 'Pickup — Paragon Plaza condo lobby', fee: 0 },
+};
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let cart = {};
+let activeTab = 'food';
+let selectedMethod = '';
+let selectedRegion = '';
+let selectedPayment = '';
+let orders = [];
+try { orders = JSON.parse(localStorage.getItem('yam_orders') || '[]'); } catch(e) {}
+window._products = {};
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function fmt(n) { return '₱' + (n % 1 === 0 ? Number(n).toLocaleString() : Number(n).toFixed(2)); }
+function now() { return new Date().toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}); }
+function saveOrders() { try { localStorage.setItem('yam_orders', JSON.stringify(orders)); } catch(e) {} }
+function getSubtotal() { return Object.values(cart).reduce((s,i) => s + i.price * i.qty, 0); }
+function getShippingFee() {
+  if (!selectedRegion) return null;
+  return shippingRates[selectedRegion]?.fee ?? null;
+}
+function getTotal() {
+  const sub = getSubtotal();
+  const fee = getShippingFee();
+  return fee !== null ? sub + fee : sub;
+}
+
+// ══════════════════════════════════════════
+// BUILD CATALOG
+// ══════════════════════════════════════════
+function buildTabs() {
+  const el = document.getElementById('catTabs');
+  Object.entries(catalog).forEach(([key, cat], i) => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = cat.label;
+    btn.onclick = () => switchTab(key, btn);
+    el.appendChild(btn);
+  });
+}
+
+function buildProducts() {
+  const main = document.getElementById('mainContent');
+  Object.entries(catalog).forEach(([catKey, cat]) => {
+    const sec = document.createElement('div');
+    sec.className = 'franchise-section' + (catKey === activeTab ? ' active' : '');
+    sec.id = 'cat-' + catKey;
+    Object.entries(cat.franchises).forEach(([franchise, products]) => {
+      const lbl = document.createElement('div');
+      lbl.className = 'franchise-label';
+      lbl.textContent = franchise;
+      sec.appendChild(lbl);
+      products.forEach((p, idx) => {
+        const id = catKey + '-' + franchise.replace(/[\s'/]/g,'_') + '-' + idx;
+        window._products[id] = {...p, id};
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <div class="product-info">
+            <div class="product-name">${p.name}</div>
+            <div class="product-pack">${p.pack}</div>
+          </div>
+          <div class="product-price">${fmt(p.price)}</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty('${id}',-1)">−</button>
+            <span class="qty-display" id="qty-${id}">0</span>
+            <button class="qty-btn" onclick="changeQty('${id}',1)">+</button>
+          </div>`;
+        sec.appendChild(card);
+      });
+    });
+    main.appendChild(sec);
+  });
+}
+
+function switchTab(key, btn) {
+  activeTab = key;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.franchise-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('cat-' + key).classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// CART
+// ══════════════════════════════════════════
+function changeQty(id, delta) {
+  const p = window._products[id];
+  if (!cart[id]) cart[id] = {qty:0,...p};
+  cart[id].qty = Math.max(0, cart[id].qty + delta);
+  if (cart[id].qty === 0) delete cart[id];
+  const el = document.getElementById('qty-'+id);
+  if (el) el.textContent = cart[id] ? cart[id].qty : 0;
+  updateCartCount();
+  if (document.getElementById('cartDrawer').classList.contains('open')) renderDrawer();
+}
+function updateCartCount() {
+  const total = Object.values(cart).reduce((s,i) => s+i.qty, 0);
+  document.getElementById('cartCount').textContent = total;
+}
+function removeItem(id) {
+  delete cart[id];
+  const el = document.getElementById('qty-'+id);
+  if (el) el.textContent = '0';
+  updateCartCount();
+  renderDrawer();
+}
+function openCart() {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('cartDrawer').classList.add('open');
+  renderDrawer();
+}
+function closeCart() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('cartDrawer').classList.remove('open');
+}
+
+// ══════════════════════════════════════════
+// RENDER DRAWER
+// ══════════════════════════════════════════
+function renderDrawer() {
+  const body = document.getElementById('drawerBody');
+  const items = Object.entries(cart);
+  body.innerHTML = '';
+  if (items.length === 0) {
+    body.innerHTML = '<div class="empty-cart"><div class="empty-cart-icon">🛒</div><p>No items yet.<br>Browse the catalog and tap + to add.</p></div>';
+    return;
+  }
+
+  // Cart items
+  const cartSec = document.createElement('div');
+  cartSec.className = 'cart-items-section';
+  items.forEach(([id, item]) => {
+    const d = document.createElement('div');
+    d.className = 'cart-item';
+    d.innerHTML = `
+      <div style="flex:1">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-sub">${item.pack} × ${item.qty}</div>
+        <button class="ci-remove" onclick="removeItem('${id}')">Remove</button>
+      </div>
+      <div class="ci-price">${fmt(item.price * item.qty)}</div>`;
+    cartSec.appendChild(d);
+  });
+  const subRow = document.createElement('div');
+  subRow.className = 'subtotal-row';
+  subRow.innerHTML = `<span>Subtotal</span><span>${fmt(getSubtotal())}</span>`;
+  cartSec.appendChild(subRow);
+  body.appendChild(cartSec);
+
+  // Checkout form
+  const form = document.createElement('div');
+  form.className = 'checkout-form';
+  form.innerHTML = `
+    <div id="checkoutFormInner">
+      <div class="section-title">Your details</div>
+      <div class="form-group"><label>Full name *</label><input type="text" id="fname" placeholder="Juan dela Cruz"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Mobile *</label><input type="tel" id="fmobile" placeholder="09XX XXX XXXX"></div>
+        <div class="form-group"><label>FB / Messenger <span class="optional-tag">optional</span></label><input type="text" id="ffb" placeholder="@yourname"></div>
+      </div>
+      <div class="form-group"><label>Email <span class="optional-tag">optional</span></label><input type="email" id="femail" placeholder="you@email.com"></div>
+
+      <div class="section-title">Delivery</div>
+      <div class="form-group">
+        <label>Method *</label>
+        <div class="method-pills">
+          <button class="method-pill ${selectedMethod==='delivery'?'selected':''}" onclick="selectMethod(this,'delivery')">🛵 Delivery</button>
+          <button class="method-pill ${selectedMethod==='pickup'?'selected':''}" onclick="selectMethod(this,'pickup')">🏪 Pickup</button>
+        </div>
+      </div>
+
+      <div id="deliveryRegionWrap" style="display:${selectedMethod==='delivery'?'block':'none'}">
+        <div class="form-group">
+          <label>Delivery Region *</label>
+          <select id="fregion" onchange="selectRegion(this.value)">
+            <option value="">Select region...</option>
+            <option value="luzon"    ${selectedRegion==='luzon'?'selected':''}>Luzon — ₱150</option>
+            <option value="visayas"  ${selectedRegion==='visayas'?'selected':''}>Visayas — ₱180</option>
+            <option value="mindanao" ${selectedRegion==='mindanao'?'selected':''}>Mindanao — ₱200</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Full address *</label><input type="text" id="faddress" placeholder="Street, Barangay, City, Province"></div>
+      </div>
+
+      <div id="pickupNote" style="display:${selectedMethod==='pickup'?'block':'none'}">
+        <div class="pickup-location-note">
+          <div class="pin-icon">📍</div>
+          <div>
+            <div class="pln-label">Pickup Location</div>
+            <div class="pln-value">Paragon Plaza condo lobby</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="shippingBox" class="shipping-box" style="display:${selectedMethod?'block':'none'}">
+        <div class="shipping-row"><span class="label">Subtotal</span><span class="value" id="boxSubtotal">${fmt(getSubtotal())}</span></div>
+        <div class="shipping-row"><span class="label">Shipping fee</span><span class="value" id="boxShipping">${selectedMethod==='pickup'?'₱0 (Pickup)': selectedRegion ? fmt(shippingRates[selectedRegion].fee) : '—'}</span></div>
+        <div class="shipping-divider"></div>
+        <div class="total-row">
+          <span class="t-label">Est. Total</span>
+          <div>
+            <div class="t-value" id="boxTotal">${selectedMethod==='pickup'? fmt(getSubtotal()) : (selectedRegion ? fmt(getTotal()) : fmt(getSubtotal()) + ' + shipping')}</div>
+          </div>
+        </div>
+        <div class="total-disclaimer">Note: Shipping fees are estimates only and are subject to change prior to final confirmation.</div>
+      </div>
+
+      <div class="form-group" style="margin-top:14px"><label>Notes / special instructions <span class="optional-tag">optional</span></label><textarea id="fnotes" rows="2" placeholder="Anything we should know?"></textarea></div>
+
+      <div class="section-title">Payment preference</div>
+      <div class="pay-pills">
+        ${['Cash','GCash','BPI','MariBank','Maya'].map(p=>`<button class="pay-pill ${selectedPayment===p?'selected':''}" onclick="selectPayment(this,'${p}')">${p}</button>`).join('')}
+      </div>
+      <div class="payment-info-box ${['GCash','BPI','MariBank','Maya'].includes(selectedPayment)?'show':''}" id="paymentInfoBox">
+        <div class="pay-acct" id="payAcct"></div>
+        <div class="pay-detail" id="payDetail"></div>
+      </div>
+
+      <div class="order-note">
+        ✉️ After submitting, send your order to Yam via Messenger, WhatsApp, or SMS. She will reply with your invoice and confirmed shipping fee before payment.
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="fconfirm">
+        <span>I confirm my order details are correct and agree to wait for the seller's confirmation of the final total and shipping fee.</span>
+      </div>
+      <button class="submit-btn" onclick="submitOrder()">Submit Order Request</button>
+    </div>
+    <div id="successScreen" style="display:none"></div>`;
+  body.appendChild(form);
+
+  if (selectedPayment && selectedPayment !== 'Cash') setTimeout(()=>showPaymentInfo(selectedPayment), 0);
+}
+
+// ══════════════════════════════════════════
+// DELIVERY & PAYMENT LOGIC
+// ══════════════════════════════════════════
+function selectMethod(btn, val) {
+  selectedMethod = val;
+  if (val === 'pickup') selectedRegion = 'pickup';
+  else if (selectedRegion === 'pickup') selectedRegion = '';
+  document.querySelectorAll('.method-pill').forEach(p => p.classList.remove('selected'));
+  btn.classList.add('selected');
+  const drw = document.getElementById('deliveryRegionWrap');
+  const pku = document.getElementById('pickupNote');
+  const shb = document.getElementById('shippingBox');
+  if (drw) drw.style.display = val === 'delivery' ? 'block' : 'none';
+  if (pku) pku.style.display = val === 'pickup' ? 'block' : 'none';
+  if (shb) shb.style.display = 'block';
+  updateShippingBox();
+}
+
+function selectRegion(val) {
+  selectedRegion = val;
+  updateShippingBox();
+}
+
+function updateShippingBox() {
+  const sub = document.getElementById('boxSubtotal');
+  const ship = document.getElementById('boxShipping');
+  const tot = document.getElementById('boxTotal');
+  if (!sub) return;
+  sub.textContent = fmt(getSubtotal());
+  const fee = getShippingFee();
+  if (selectedMethod === 'pickup') {
+    ship.textContent = '₱0 (Pickup)';
+    tot.textContent = fmt(getSubtotal());
+  } else if (fee !== null) {
+    ship.textContent = fmt(fee);
+    tot.textContent = fmt(getTotal());
+  } else {
+    ship.textContent = '—';
+    tot.textContent = fmt(getSubtotal()) + ' + shipping';
+  }
+}
+
+const paymentDetails = {
+  GCash:    {acct:'GCash — Yam Venturina', detail:'Number: 0961-507-8790\nSend screenshot of payment via Messenger after transfer.'},
+  BPI:      {acct:'BPI — Yam Venturina', detail:'Account: 0616889632\nSend screenshot of payment via Messenger after transfer.'},
+  MariBank: {acct:'MariBank — YAM INRI VENTURINA', detail:'Account: 1726-5006-997\nSend screenshot of payment via Messenger after transfer.'},
+  Maya:     {acct:'Maya — Yam Venturina', detail:'Number: 0961-507-8790 (@yaminri03)\nSend screenshot of payment via Messenger after transfer.'},
+};
+function selectPayment(btn, val) {
+  selectedPayment = val;
+  document.querySelectorAll('.pay-pill').forEach(p => p.classList.remove('selected'));
+  btn.classList.add('selected');
+  showPaymentInfo(val);
+}
+function showPaymentInfo(val) {
+  const box = document.getElementById('paymentInfoBox');
+  if (!box) return;
+  if (val === 'Cash' || !paymentDetails[val]) { box.classList.remove('show'); return; }
+  const d = paymentDetails[val];
+  document.getElementById('payAcct').textContent = d.acct;
+  document.getElementById('payDetail').innerHTML = d.detail.replace(/\n/g,'<br>');
+  box.classList.add('show');
+}
+
+// ══════════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════════
+function submitOrder() {
+  const name     = (document.getElementById('fname')?.value||'').trim();
+  const mobile   = (document.getElementById('fmobile')?.value||'').trim();
+  const fb       = (document.getElementById('ffb')?.value||'').trim();
+  const email    = (document.getElementById('femail')?.value||'').trim();
+  const method   = selectedMethod;
+  const address  = (document.getElementById('faddress')?.value||'').trim();
+  const notes    = (document.getElementById('fnotes')?.value||'').trim();
+  const payment  = selectedPayment;
+  const confirmed = document.getElementById('fconfirm')?.checked;
+
+  if (!name)    { alert('Please enter your full name.'); return; }
+  if (!mobile)  { alert('Please enter your mobile number.'); return; }
+  if (!method)  { alert('Please select a delivery method (Delivery or Pickup).'); return; }
+  if (method === 'delivery' && !selectedRegion) { alert('Please select your delivery region.'); return; }
+  if (method === 'delivery' && !address) { alert('Please enter your delivery address.'); return; }
+  if (!payment) { alert('Please select a payment method.'); return; }
+  if (!confirmed) { alert('Please check the confirmation box.'); return; }
+
+  const orderItems = Object.values(cart).map(i => ({name:i.name, pack:i.pack, qty:i.qty, price:i.price}));
+  const subtotal = orderItems.reduce((s,i) => s + i.price * i.qty, 0);
+  const shippingFee = getShippingFee() ?? 0;
+  const total = subtotal + shippingFee;
+  const regionLabel = method === 'pickup' ? 'Pickup' : (shippingRates[selectedRegion]?.label || selectedRegion);
+  const locationDisplay = method === 'pickup' ? 'Paragon Plaza condo lobby' : address;
+
+  const order = {
+    id: 'YV-' + Date.now().toString(36).toUpperCase(),
+    date: now(), name, mobile, fb, email, method,
+    region: regionLabel, address: locationDisplay,
+    notes, payment, items: orderItems, subtotal, shippingFee, total
+  };
+  orders.unshift(order);
+  saveOrders();
+  cart = {};
+  updateCartCount();
+  document.querySelectorAll('.qty-display').forEach(el => el.textContent = '0');
+  document.getElementById('checkoutFormInner').style.display = 'none';
+  renderSuccess(order);
+}
+
+// ══════════════════════════════════════════
+// BUILD ORDER TEXT
+// ══════════════════════════════════════════
+function buildOrderText(order) {
+  const lines = [
+    '📦 ORDER REQUEST — Yam Venturina',
+    '━━━━━━━━━━━━━━━━━━━━━━━━',
+    `🆔 Order ID: ${order.id}`,
+    `📅 Date: ${order.date}`,
+    '',
+    '👤 CUSTOMER',
+    `  Name: ${order.name}`,
+    `  Mobile: ${order.mobile}`,
+    order.fb    ? `  Messenger: ${order.fb}` : '',
+    order.email ? `  Email: ${order.email}` : '',
+    '',
+    '🛍️ ITEMS ORDERED',
+    ...order.items.map(i => `  • ${i.name} (${i.pack}) × ${i.qty} = ₱${(i.price*i.qty).toLocaleString()}`),
+    '',
+    `  Subtotal:      ₱${order.subtotal.toLocaleString()}`,
+    `  Shipping fee:  ₱${order.shippingFee.toLocaleString()} (${order.region})`,
+    `  EST. TOTAL:    ₱${order.total.toLocaleString()}`,
+    '',
+    '  ⚠️ Shipping fees are estimates only and subject to change prior to final confirmation.',
+    '',
+    '🚚 DELIVERY',
+    `  Method: ${order.method === 'delivery' ? 'Delivery' : 'Pickup'}`,
+    `  ${order.method === 'pickup' ? 'Pickup Location' : 'Address'}: ${order.address}`,
+    order.notes ? `  Notes: ${order.notes}` : '',
+    '',
+    '💳 PAYMENT',
+    `  Preferred: ${order.payment}`,
+    '',
+    '━━━━━━━━━━━━━━━━━━━━━━━━',
+    'Sent via Yam Venturina Order Form',
+    '#IchooseJC',
+  ].filter(l => l !== undefined);
+  return lines.join('\n');
+}
+
+// ══════════════════════════════════════════
+// RENDER SUCCESS
+// ══════════════════════════════════════════
+function renderSuccess(order) {
+  const box = document.getElementById('successScreen');
+  const text = buildOrderText(order);
+  const encodedText = encodeURIComponent(text);
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="success-wrap">
+      <div class="success-top">
+        <div class="success-icon">✓</div>
+        <h2>Order Submitted!</h2>
+        <p>Hi <strong>${order.name}</strong>! Your order has been noted.<br>
+        Please send it to Yam via Messenger, WhatsApp, or SMS — she'll reply with your invoice and confirmed shipping fee.</p>
+      </div>
+
+      <div class="order-summary-box">
+        <div class="os-title">📋 Order Summary — ${order.id}</div>
+        <div class="os-row"><span class="os-label">Date</span><span class="os-value">${order.date}</span></div>
+        <div class="os-row"><span class="os-label">Name</span><span class="os-value">${order.name}</span></div>
+        <div class="os-row"><span class="os-label">Mobile</span><span class="os-value">${order.mobile}</span></div>
+        ${order.fb ? `<div class="os-row"><span class="os-label">Messenger</span><span class="os-value">${order.fb}</span></div>` : ''}
+        <div class="os-row" style="align-items:flex-start">
+          <span class="os-label">Items</span>
+          <span class="os-value" style="max-width:70%">
+            ${order.items.map(i=>`<div class="os-item-row"><b>${i.name} ×${i.qty}</b><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
+          </span>
+        </div>
+        <div class="os-row"><span class="os-label">Subtotal</span><span class="os-value">${fmt(order.subtotal)}</span></div>
+        <div class="os-row"><span class="os-label">Shipping</span><span class="os-value">${fmt(order.shippingFee)} <span style="color:var(--g200);font-weight:400">(${order.region})</span></span></div>
+        <div class="os-total-row"><span class="os-total-label">Est. Total</span><span class="os-total-value">${fmt(order.total)}</span></div>
+        <div style="font-size:10px;color:var(--g200);margin-top:6px;font-style:italic">Shipping fees are estimates only and subject to change prior to final confirmation.</div>
+        <div style="height:8px"></div>
+        <div class="os-row"><span class="os-label">Method</span><span class="os-value">${order.method === 'delivery' ? '🛵 Delivery' : '🏪 Pickup'}</span></div>
+        <div class="os-row"><span class="os-label">${order.method === 'pickup' ? 'Pickup at' : 'Address'}</span><span class="os-value">${order.address}</span></div>
+        <div class="os-row"><span class="os-label">Payment</span><span class="os-value">${order.payment}</span></div>
+        ${order.notes ? `<div class="os-row"><span class="os-label">Notes</span><span class="os-value">${order.notes}</span></div>` : ''}
+      </div>
+
+      <div class="send-section">
+        <div class="send-title">📤 Send your order to Yam</div>
+        <button class="send-btn copy" id="copyBtn-${order.id}" onclick="copyOrder('${order.id}', this)">
+          📋 Copy Order Text
+        </button>
+        <button class="send-btn messenger" onclick="window.open('https://www.facebook.com/profile.php?id=61582492107190','_blank')">
+          💬 Message on Facebook
+        </button>
+        <button class="send-btn whatsapp" onclick="window.open('https://wa.me/639615078790?text=${encodedText}','_blank')">
+          💚 Send via WhatsApp
+        </button>
+        <button class="send-btn sms" onclick="window.open('sms:+639615078790?body=${encodedText}','_blank')">
+          📱 Send via SMS
+        </button>
+      </div>
+
+      <button class="new-order-btn" onclick="newOrder()">Place Another Order</button>
+    </div>`;
+}
+
+function copyOrder(orderId, btn) {
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+  const text = buildOrderText(order);
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '✓ Copied to clipboard!';
+    setTimeout(() => { btn.innerHTML = '📋 Copy Order Text'; }, 2200);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.innerHTML = '✓ Copied!';
+    setTimeout(() => { btn.innerHTML = '📋 Copy Order Text'; }, 2200);
+  });
+}
+
+function newOrder() {
+  selectedMethod = '';
+  selectedRegion = '';
+  selectedPayment = '';
+  closeCart();
+}
+
+// ══════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════
+function openAdmin() {
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('adminPanel').classList.add('show');
+  renderAdmin();
+}
+function closeAdmin() {
+  document.getElementById('mainApp').classList.remove('hidden');
+  document.getElementById('adminPanel').classList.remove('show');
+}
+function renderAdmin() {
+  const total = orders.length;
+  const totalSub = orders.reduce((s,o)=>s+(o.subtotal||0),0);
+  const totalShip = orders.reduce((s,o)=>s+(o.shippingFee||0),0);
+  const delivery = orders.filter(o=>o.method==='delivery').length;
+  const pickup = orders.filter(o=>o.method==='pickup').length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-box"><div class="s-label">Total Orders</div><div class="s-val">${total}</div></div>
+    <div class="stat-box"><div class="s-label">Est. Total Value</div><div class="s-val" style="font-size:16px">${fmt(totalSub+totalShip)}</div><div class="s-sub">incl. est. shipping</div></div>
+    <div class="stat-box"><div class="s-label">For Delivery</div><div class="s-val">${delivery}</div></div>
+    <div class="stat-box"><div class="s-label">For Pickup</div><div class="s-val">${pickup}</div></div>`;
+
+  const lbl = document.getElementById('adminOrderLabel');
+  const list = document.getElementById('adminOrderList');
+  if (orders.length === 0) {
+    lbl.textContent = '';
+    list.innerHTML = '<div class="empty-admin">No orders yet. They\'ll appear here once customers submit.</div>';
+    return;
+  }
+  lbl.textContent = total + (total === 1 ? ' order' : ' orders') + ' — most recent first';
+  list.innerHTML = '';
+  orders.forEach((order, i) => {
+    const card = document.createElement('div');
+    card.className = 'order-card';
+    card.innerHTML = `
+      <div class="oc-head" onclick="toggleOC(${i})">
+        <div>
+          <div class="oc-name">${order.name}</div>
+          <div class="oc-meta">${order.date} · ${order.mobile}${order.fb?' · '+order.fb:''}</div>
+        </div>
+        <span class="oc-badge ${order.method}">${order.method==='delivery'?'🛵 Delivery':'🏪 Pickup'}</span>
+      </div>
+      <div class="oc-body" id="oc-${i}">
+        <div class="oc-section">
+          <div class="oc-section-title">Items</div>
+          <div class="oc-items-list">
+            ${order.items.map(it=>`<div class="oc-item"><b>${it.name} ×${it.qty}</b><span>${fmt(it.price*it.qty)}</span></div>`).join('')}
+          </div>
+          <div class="oc-totals">
+            <div class="oc-totals-row"><span>Subtotal</span><span>${fmt(order.subtotal)}</span></div>
+            <div class="oc-totals-row"><span>Shipping (${order.region})</span><span>${fmt(order.shippingFee)}</span></div>
+            <div class="oc-totals-row grand"><span>Est. Total</span><span>${fmt(order.total)}</span></div>
+          </div>
+        </div>
+        <div class="oc-section">
+          <div class="oc-section-title">Delivery</div>
+          <div class="oc-line"><b>Method</b><span>${order.method==='delivery'?'Delivery':'Pickup'}</span></div>
+          <div class="oc-line"><b>${order.method==='pickup'?'Pickup at':'Address'}</b><span>${order.address}</span></div>
+          ${order.notes?`<div class="oc-line"><b>Notes</b><span>${order.notes}</span></div>`:''}
+        </div>
+        <div class="oc-section">
+          <div class="oc-section-title">Payment</div>
+          <div class="oc-line"><b>Preferred</b><span>${order.payment}</span></div>
+        </div>
+        <button class="copy-order-btn" onclick="copyAdminOrder(${i},this)">📋 Copy order text</button>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function toggleOC(i) {
+  document.getElementById('oc-'+i).classList.toggle('open');
+}
+function copyAdminOrder(i, btn) {
+  const text = buildOrderText(orders[i]);
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='✓ Copied!';
+    setTimeout(()=>{btn.textContent='📋 Copy order text';},2000);
+  }).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0;top:0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent='✓ Copied!';
+    setTimeout(()=>{btn.textContent='📋 Copy order text';},2000);
+  });
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+buildTabs();
+buildProducts();
+</script>
+</body>
+</html>
